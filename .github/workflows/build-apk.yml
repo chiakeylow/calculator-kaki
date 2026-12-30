@@ -1,0 +1,51 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Adds the standard Android build files. Keeps every file already here.
+      - run: flutter create . --platforms android --org dev.kokaki --project-name currency
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+      # Reuses one test signing key, so a new build can update an old one.
+      # This key is for testing only. Google Play needs your own key.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: test-signing-key-v1
+
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kokaki-currency-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
