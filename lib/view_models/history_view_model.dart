@@ -9,14 +9,11 @@ enum HistoryStatus { loading, ready, unavailable }
 /// State and rules for the history page.
 class HistoryViewModel extends ChangeNotifier {
   HistoryViewModel({
-    required RateRepository rates,
-    required RateTable table,
-    required String from,
-    required String to,
-  })  : _rates = rates,
-        _table = table,
-        _from = from,
-        _to = to;
+    required this._rates,
+    required this._table,
+    required this._from,
+    required this._to,
+  });
 
   final RateRepository _rates;
   final RateTable _table;
@@ -75,7 +72,9 @@ class HistoryViewModel extends ChangeNotifier {
   }
 
   Future<void> swap() {
-    (_from, _to) = (_to, _from);
+    final from = _from;
+    _from = _to;
+    _to = from;
     return load();
   }
 

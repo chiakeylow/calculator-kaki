@@ -33,17 +33,15 @@ abstract interface class RateRepository {
 /// Calls the free APIs directly and switches to the next when one fails.
 class RemoteRateRepository implements RateRepository {
   RemoteRateRepository({
-    required http.Client client,
-    required KeyValueStore store,
+    required this._client,
+    required this._store,
     this.sources = const [
       FrankfurterSource(),
       ExchangeRateApiSource(),
       CurrencyApiSource(),
     ],
     DateTime Function()? clock,
-  })  : _client = client,
-        _store = store,
-        _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   static const _ratesKey = 'rates_v1';
   static const _timeout = Duration(seconds: 5);

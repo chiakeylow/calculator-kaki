@@ -13,11 +13,7 @@ enum ConverterStatus { opening, ready, unavailable }
 
 /// State and rules for the main page and the add page.
 class ConverterViewModel extends ChangeNotifier {
-  ConverterViewModel({
-    required RateRepository rates,
-    required SettingsRepository settings,
-  })  : _rates = rates,
-        _settings = settings;
+  ConverterViewModel({required this._rates, required this._settings});
 
   final RateRepository _rates;
   final SettingsRepository _settings;
